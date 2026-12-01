@@ -272,16 +272,6 @@ fun MangaScreen(
                 LoadingScreen(Modifier.systemBarsPadding())
             }
         }
-<<<<<<< HEAD
-
-        if (showScanlatorsDialog) {
-            ScanlatorFilterDialog(
-                availableScanlators = successState.availableScanlators,
-                excludedScanlators = successState.excludedScanlators,
-                customScanlators = successState.customScanlators,
-                onDismissRequest = { showScanlatorsDialog = false },
-                onConfirm = viewModel::setExcludedScanlators,
-=======
         is MangaViewModel.Dialog.SetFetchInterval -> {
             SetIntervalDialog(
                 interval = dialog.manga.fetchInterval,
@@ -289,7 +279,6 @@ fun MangaScreen(
                 onDismissRequest = onDismissRequest,
                 onValueChanged = { interval: Int -> viewModel.setFetchInterval(dialog.manga, interval) }
                     .takeIf { viewModel.isUpdateIntervalEnabled },
->>>>>>> upstream
             )
         }
     }
@@ -298,6 +287,7 @@ fun MangaScreen(
         ScanlatorFilterDialog(
             availableScanlators = successState.availableScanlators,
             excludedScanlators = successState.excludedScanlators,
+            customScanlators = successState.customScanlators,
             onDismissRequest = { showScanlatorsDialog = false },
             onConfirm = viewModel::setExcludedScanlators,
         )
