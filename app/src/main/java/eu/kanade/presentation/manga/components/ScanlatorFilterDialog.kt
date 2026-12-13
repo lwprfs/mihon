@@ -2,6 +2,7 @@ package eu.kanade.presentation.manga.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import eu.kanade.domain.chapter.model.CustomScanlator
@@ -56,8 +58,12 @@ fun ScanlatorFilterDialog(
     onDismissRequest: () -> Unit,
     onConfirm: (excluded: Set<String>, custom: Set<String>) -> Unit,
 ) {
-    val sortedAvailableScanlators = remember(availableScanlators) {
-        availableScanlators.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it })
+    // An exclusion no chapter names on its own, like a joint credit stored whole before chapters listed their
+    // scanlators, still filters chapters, so it is listed too
+    val sortedAvailableScanlators = remember(availableScanlators, excludedScanlators) {
+        (availableScanlators + excludedScanlators).sortedWith(
+            compareBy<String> { it.isEmpty() }.thenComparing(String.CASE_INSENSITIVE_ORDER),
+        )
     }
     val mutableExcludedScanlators = remember(excludedScanlators) { excludedScanlators.toMutableStateList() }
     val mutableCustomScanlators = remember(customScanlators, excludedScanlators) {
@@ -206,13 +212,32 @@ private fun ScanlatorRow(
             },
             contentDescription = null,
         )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 24.dp),
-        )
+        if (text.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 24.dp),
+            ) {
+                Text(
+                    text = stringResource(MR.strings.unknown),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontStyle = FontStyle.Italic,
+                )
+                Text(
+                    text = stringResource(MR.strings.scanlator_unknown_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 24.dp),
+            )
+        }
         if (onRemove != null) {
             IconButton(onClick = onRemove) {
                 Icon(
