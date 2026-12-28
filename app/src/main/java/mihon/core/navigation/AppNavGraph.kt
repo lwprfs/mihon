@@ -16,6 +16,8 @@ import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen
 import eu.kanade.presentation.more.settings.screen.about.OpenSourceLicensesScreen
 import eu.kanade.presentation.more.settings.screen.advanced.ClearDatabaseScreen
+import eu.kanade.presentation.more.settings.screen.advanced.CookieListScreen
+import eu.kanade.presentation.more.settings.screen.advanced.CookieManagerScreen
 import eu.kanade.presentation.more.settings.screen.appearance.AppLanguageScreen
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
@@ -163,6 +165,12 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<ClearDatabaseRoute> {
         ClearDatabaseScreen()
+    }
+    entry<CookieManagerRoute> {
+        CookieManagerScreen()
+    }
+    entry<CookieListRoute> { route ->
+        CookieListScreen(route.host)
     }
     entry<CreateBackupRoute> {
         CreateBackupScreen()

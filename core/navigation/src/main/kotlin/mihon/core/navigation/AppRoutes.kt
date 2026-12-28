@@ -124,6 +124,12 @@ data object BackupSchemaRoute : NavKey {
 data object ClearDatabaseRoute : NavKey
 
 @Serializable
+data object CookieManagerRoute : NavKey
+
+@Serializable
+data class CookieListRoute(val host: String) : NavKey
+
+@Serializable
 data object CreateBackupRoute : NavKey
 
 @Serializable

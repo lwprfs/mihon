@@ -47,6 +47,7 @@ import kotlinx.serialization.Serializable
 import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.core.navigation.ClearDatabaseRoute
+import mihon.core.navigation.CookieManagerRoute
 import mihon.core.navigation.DebugInfoRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.OnboardingRoute
@@ -199,6 +200,7 @@ data object SettingsAdvancedScreen : SearchableSettings {
         networkPreferences: NetworkPreferences,
     ): Preference.PreferenceGroup {
         val context = LocalContext.current
+        val navigator = LocalNavigator.current
         val networkHelper = remember { context.appGraph.networkHelper }
         val scope = rememberCoroutineScope()
 
@@ -214,6 +216,10 @@ data object SettingsAdvancedScreen : SearchableSettings {
                         networkHelper.cookieJar.removeAll()
                         context.toast(MR.strings.cookies_cleared)
                     },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.pref_cookie_manager),
+                    onClick = { navigator.push(CookieManagerRoute) },
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_clear_webview_data),
