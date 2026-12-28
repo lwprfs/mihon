@@ -12,6 +12,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 ### Added
+- Ask you to log in again when a tracker login has expired and can't be renewed ([#2154](https://github.com/mihonapp/mihon/pull/2154))
 - Filter the library by category and view the matching entries as one list ([#2084](https://github.com/mihonapp/mihon/pull/2084))
 - Long press a library category tab to see all categories as a list, nested list or thumbnails ([#3059](https://github.com/mihonapp/mihon/pull/3059))
 - Hold a tap zone in long strip to keep scrolling, with a speed setting ([#2542](https://github.com/mihonapp/mihon/pull/2542))

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.track.anilist
 
 import eu.kanade.tachiyomi.BuildConfig
+import eu.kanade.tachiyomi.data.track.TrackerOAuthRefreshNotPossibleException
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALOAuth
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -24,7 +25,7 @@ class AnilistInterceptor(val anilist: Anilist, private var token: String?) : Int
         }
         if (oauth!!.isExpired()) {
             anilist.logout()
-            throw IOException("Token expired. Reconnect AniList in Settings.")
+            throw TrackerOAuthRefreshNotPossibleException(anilist)
         }
 
         // Add the authorization header to the original request.

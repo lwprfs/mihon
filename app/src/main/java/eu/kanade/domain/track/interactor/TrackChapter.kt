@@ -1,13 +1,17 @@
 package eu.kanade.domain.track.interactor
 
 import android.content.Context
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.track.model.toDbTrack
 import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.domain.track.service.DelayedTrackingUpdateWorker
 import eu.kanade.domain.track.store.DelayedTrackingStore
+import eu.kanade.domain.ui.TrackChapterUiEventBus
 import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.data.track.TrackerOAuthRefreshNotPossibleException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -66,6 +70,14 @@ class TrackChapter(
                             upsertTrack.await(updatedTrack.toDomainTrack(idRequired = true)!!)
                             delayedTrackingStore.remove(track.id)
                         } catch (e: Exception) {
+                            if (e is TrackerOAuthRefreshNotPossibleException) {
+                                if (ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(
+                                        Lifecycle.State.STARTED,
+                                    )
+                                ) {
+                                    TrackChapterUiEventBus.notifyShowAuthDialog(e.tracker.id)
+                                }
+                            }
                             delayedTrackingStore.add(track.id, chapterNumber, readDate)
                             if (setupJobOnFailure) {
                                 DelayedTrackingUpdateWorker.setupTask(context)

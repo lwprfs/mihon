@@ -83,6 +83,7 @@ import eu.kanade.presentation.reader.ReadingModeSelectDialog
 import eu.kanade.presentation.reader.appbars.ReaderAppBars
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.presentation.reader.settings.ReaderSettingsDialog
+import eu.kanade.presentation.track.components.TrackerOAuthExpiredDialog
 import eu.kanade.presentation.util.LEGACY_STORAGE_PERMISSION
 import eu.kanade.presentation.util.hasLegacyStoragePermission
 import eu.kanade.presentation.webview.CloudflareChallengeDialog
@@ -375,6 +376,9 @@ class ReaderActivity : BaseActivity() {
                             }
                         },
                     )
+                }
+                is ReaderViewModel.Dialog.TrackerOAuthExpiredDialog -> {
+                    TrackerOAuthExpiredDialog(tracker = dialog.tracker, onDismissRequest = onDismissRequest)
                 }
                 null -> {}
             }

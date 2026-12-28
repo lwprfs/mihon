@@ -53,6 +53,7 @@ import eu.kanade.presentation.manga.components.ScanlatorFilterDialog
 import eu.kanade.presentation.manga.components.SetIntervalDialog
 import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
 import eu.kanade.presentation.more.settings.screen.openSettings
+import eu.kanade.presentation.track.components.TrackerOAuthExpiredDialog
 import eu.kanade.presentation.util.LEGACY_STORAGE_PERMISSION
 import eu.kanade.presentation.util.hasLegacyStoragePermission
 import eu.kanade.tachiyomi.source.Source
@@ -212,6 +213,9 @@ fun MangaScreen(
     val onDismissRequest = { viewModel.dismissDialog() }
     when (val dialog = successState.dialog) {
         null -> {}
+        is MangaViewModel.Dialog.TrackerOAuthExpiredDialog -> {
+            TrackerOAuthExpiredDialog(tracker = dialog.tracker, onDismissRequest = onDismissRequest)
+        }
         MangaViewModel.Dialog.RemoveFromLibrary -> {
             RemoveMangaDialog(
                 onDismissRequest = onDismissRequest,

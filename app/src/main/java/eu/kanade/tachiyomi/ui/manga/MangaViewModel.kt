@@ -40,6 +40,7 @@ import eu.kanade.domain.track.interactor.RefreshTracks
 import eu.kanade.domain.track.interactor.TrackChapter
 import eu.kanade.domain.track.model.AutoTrackState
 import eu.kanade.domain.track.service.TrackPreferences
+import eu.kanade.domain.ui.TrackChapterUiEventBus
 import eu.kanade.presentation.manga.DownloadAction
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.util.formattedMessage
@@ -48,6 +49,7 @@ import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.track.EnhancedTracker
+import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
@@ -357,6 +359,10 @@ class MangaViewModel(
                 )
                 isRefreshingData.value = false
             }
+        }
+
+        viewModelScope.launch {
+            TrackChapterUiEventBus.showAuthDialog.collect(::showTrackerOAuthExpiredDialog)
         }
     }
 
@@ -1113,6 +1119,7 @@ class MangaViewModel(
         data object RemoveFromLibrary : Dialog
         data object SettingsSheet : Dialog
         data object FullCover : Dialog
+        data class TrackerOAuthExpiredDialog(val tracker: Tracker) : Dialog
     }
 
     fun dismissDialog() {
@@ -1161,6 +1168,11 @@ class MangaViewModel(
     fun showMigrateDialog(duplicate: Manga) {
         val manga = successState?.manga ?: return
         dialog.value = Dialog.Migrate(target = manga, current = duplicate)
+    }
+
+    private fun showTrackerOAuthExpiredDialog(trackerId: Long) {
+        val tracker = trackerManager.get(trackerId) ?: return
+        dialog.value = Dialog.TrackerOAuthExpiredDialog(tracker)
     }
 
     fun setExcludedScanlators(excludedScanlators: Set<String>, customScanlators: Set<String>) {

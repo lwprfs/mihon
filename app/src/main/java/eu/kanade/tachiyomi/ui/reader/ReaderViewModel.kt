@@ -26,6 +26,7 @@ import eu.kanade.domain.manga.model.readingMode
 import eu.kanade.domain.source.interactor.GetIncognitoState
 import eu.kanade.domain.track.interactor.TrackChapter
 import eu.kanade.domain.track.service.TrackPreferences
+import eu.kanade.domain.ui.TrackChapterUiEventBus
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.download.DownloadManager
@@ -34,6 +35,8 @@ import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.saver.Image
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.saver.Location
+import eu.kanade.tachiyomi.data.track.Tracker
+import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -132,6 +135,7 @@ class ReaderViewModel(
     private val coverCache: CoverCache,
     private val chapterCache: ChapterCache,
     private val downloadCache: DownloadCache,
+    private val trackerManager: TrackerManager,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -339,6 +343,10 @@ class ReaderViewModel(
                 chapterId = currentChapter.chapter.id
             }
             .launchIn(viewModelScope)
+
+        viewModelScope.launch {
+            TrackChapterUiEventBus.showAuthDialog.collect(::showTrackerOAuthExpiredDialog)
+        }
 
         if (hasValidArgs) {
             viewModelScope.launch { init() }
@@ -1084,6 +1092,11 @@ class ReaderViewModel(
         mutableState.update { it.copy(dialog = Dialog.Settings) }
     }
 
+    private fun showTrackerOAuthExpiredDialog(trackerId: Long) {
+        val tracker = trackerManager.get(trackerId) ?: return
+        mutableState.update { it.copy(dialog = Dialog.TrackerOAuthExpiredDialog(tracker)) }
+    }
+
     fun closeDialog() {
         mutableState.update { it.copy(dialog = null) }
     }
@@ -1269,6 +1282,7 @@ class ReaderViewModel(
         data object ReadingModeSelect : Dialog
         data object OrientationModeSelect : Dialog
         data class PageActions(val page: ReaderPage) : Dialog
+        data class TrackerOAuthExpiredDialog(val tracker: Tracker) : Dialog
     }
 
     sealed interface Event {

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.track.bangumi
 
 import eu.kanade.tachiyomi.BuildConfig
+import eu.kanade.tachiyomi.data.track.TrackerOAuthRefreshNotPossibleException
 import eu.kanade.tachiyomi.data.track.bangumi.dto.BGMOAuth
 import eu.kanade.tachiyomi.network.parseAs
 import kotlinx.serialization.json.Json
@@ -44,7 +45,7 @@ class BangumiInterceptor(
         val response = chain.proceed(BangumiApi.refreshTokenRequest(current.refreshToken!!))
         if (!response.isSuccessful) {
             response.close()
-            return@synchronized current
+            throw TrackerOAuthRefreshNotPossibleException(bangumi)
         }
         with(json) { response.parseAs<BGMOAuth>() }.also(::newAuth)
     }

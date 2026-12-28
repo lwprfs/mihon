@@ -1183,4 +1183,8 @@
     <string name="donationCampaign.paragraph3">Regardless, Mihon will continue to be maintained by me and the volunteers, and it will stay open source.</string>
     <string name="donationCampaign.contactPlatform">Discord</string>
     <string name="donationCampaign.dismiss">Dismiss</string>
+
+    <!--  Tracker OAuth failed dialog  -->
+    <string name="tracker_oauth_dialog_title">Log in to continue using %s tracker.</string>
+    <string name="tracker_oauth_dialog_description">Your login to %s has expired and cannot be renewed. Please log in again to continue using it.</string>
 </resources>
