@@ -165,7 +165,7 @@ private fun ExtensionContent(
     FastScrollLazyColumn(
         contentPadding = contentPadding + topSmallPaddingValues,
     ) {
-        if (state.missingLibraryExtensions.isNotEmpty() || state.missingSourceCount > 0) {
+        if (state.missingLibraryExtensions.isNotEmpty()) {
             item(key = "mass-install-banner") {
                 Surface(
                     modifier = Modifier
@@ -182,11 +182,7 @@ private fun ExtensionContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        val count = if (state.missingLibraryExtensions.isNotEmpty()) {
-                            state.missingLibraryExtensions.size
-                        } else {
-                            state.missingSourceCount
-                        }
+                        val count = state.missingLibraryExtensions.size
                         Text(
                             text = pluralStringResource(MR.plurals.extensions_missing, count = count, count),
                             style = MaterialTheme.typography.bodyMedium,

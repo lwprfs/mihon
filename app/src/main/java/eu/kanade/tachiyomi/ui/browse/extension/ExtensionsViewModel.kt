@@ -14,6 +14,8 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.extension.interactor.GetExtensionsByType
 import eu.kanade.domain.source.interactor.GetSourcesWithFavoriteCount
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.ExtensionsSortingMode
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
@@ -53,6 +55,7 @@ class ExtensionsViewModel(
     private val getExtensions: GetExtensionsByType,
     private val context: Context,
     private val getSourcesWithFavoriteCount: GetSourcesWithFavoriteCount,
+    private val uiPreferences: UiPreferences,
 ) : ViewModel() {
 
     private val currentDownloads = MutableStateFlow<Map<String, InstallStep>>(hashMapOf())
@@ -79,19 +82,28 @@ class ExtensionsViewModel(
             .map { searchQueryPredicate(it ?: "") },
         currentDownloads,
         getExtensions.subscribe(),
-    ) { predicate, downloads, (_updates, _loaded, _available, _notLoaded) ->
+        uiPreferences.extensionsSortingMode.changes(),
+    ) { predicate, downloads, (_updates, _loaded, _available, _notLoaded), sortingMode ->
         buildMap {
             val updates = _updates.filter(predicate).map(extensionMapper(downloads))
             if (updates.isNotEmpty()) {
                 put(ExtensionUiModel.Header.Resource(MR.strings.ext_updates_pending), updates)
             }
 
-            val notLoaded = _notLoaded.filter(predicate).map(extensionMapper(downloads))
+            val notLoaded = _notLoaded.filter(predicate)
+                .sortedWith(installedComparator(sortingMode))
+                .map(extensionMapper(downloads))
             if (notLoaded.isNotEmpty()) {
                 put(ExtensionUiModel.Header.Resource(MR.strings.ext_not_loaded), notLoaded)
             }
 
-            val loaded = _loaded.filter(predicate).map(extensionMapper(downloads))
+            // Obsolete extensions stay on top in every sorting mode
+            val loaded = _loaded.filter(predicate)
+                .sortedWith(
+                    compareBy<Extension.Loaded> { !it.isObsolete }
+                        .then(installedComparator(sortingMode)),
+                )
+                .map(extensionMapper(downloads))
             if (loaded.isNotEmpty()) {
                 put(ExtensionUiModel.Header.Resource(MR.strings.ext_installed), loaded)
             }
@@ -137,11 +149,11 @@ class ExtensionsViewModel(
             }
             .distinctBy { it.pkgName }
 
-        MissingLibraryExtensions(extensions, missingSourceIds.size)
+        extensions
     }
         .flowOn(Dispatchers.Default)
         // The library query and extension loading shouldn't hold back the rest of the state
-        .onStart { emit(MissingLibraryExtensions()) }
+        .onStart { emit(emptyList()) }
 
     private val extensionsState = combine(
         items,
@@ -160,10 +172,14 @@ class ExtensionsViewModel(
         )
     }
 
-    val state: StateFlow<State> = combine(extensionsState, missingLibraryExtensions) { state, missing ->
+    val state: StateFlow<State> = combine(
+        extensionsState,
+        missingLibraryExtensions,
+        uiPreferences.extensionsSortingMode.changes(),
+    ) { state, missing, sortingMode ->
         state.copy(
-            missingLibraryExtensions = missing.extensions,
-            missingSourceCount = missing.sourceCount,
+            missingLibraryExtensions = missing,
+            sortingMode = sortingMode,
         )
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), State())
@@ -171,6 +187,20 @@ class ExtensionsViewModel(
     init {
 
         viewModelScope.launch(Dispatchers.IO) { findAvailableExtensions() }
+    }
+
+    fun setSorting(mode: ExtensionsSortingMode) {
+        uiPreferences.extensionsSortingMode.set(mode)
+    }
+
+    private fun installedComparator(mode: ExtensionsSortingMode): Comparator<Extension.Installed> {
+        val byName = compareBy<Extension.Installed, String>(String.CASE_INSENSITIVE_ORDER) { it.name }
+        return when (mode) {
+            ExtensionsSortingMode.ALPHABETICAL_ASC -> byName
+            ExtensionsSortingMode.ALPHABETICAL_DESC -> byName.reversed()
+            ExtensionsSortingMode.NEWEST_INSTALLED -> compareByDescending { it.installTime }
+            ExtensionsSortingMode.OLDEST_INSTALLED -> compareBy { it.installTime }
+        }
     }
 
     fun installStepFlow(pkgName: String): Flow<InstallStep> {
@@ -283,16 +313,11 @@ class ExtensionsViewModel(
         val installer: BasePreferences.ExtensionInstaller? = null,
         val searchQuery: String? = null,
         val missingLibraryExtensions: List<Extension> = emptyList(),
-        val missingSourceCount: Int = 0,
+        val sortingMode: ExtensionsSortingMode = ExtensionsSortingMode.ALPHABETICAL_ASC,
     ) {
         val isEmpty = items.isEmpty()
     }
 }
-
-private data class MissingLibraryExtensions(
-    val extensions: List<Extension> = emptyList(),
-    val sourceCount: Int = 0,
-)
 
 typealias ItemGroups = Map<ExtensionUiModel.Header, List<ExtensionUiModel.Item>>
 

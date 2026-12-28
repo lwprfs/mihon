@@ -281,6 +281,7 @@ internal object ExtensionLoader {
                 contentWarning = ContentWarning.SAFE,
                 signatures = signatures,
                 store = stores.firstOrNull { it.signingKey in signatures },
+                installTime = extensionInfo.packageInfo.firstInstallTime,
                 reason = Extension.NotLoaded.Reason.Failed(e.rootMessage, e.stackTraceToString()),
             )
         }
@@ -329,6 +330,7 @@ internal object ExtensionLoader {
             contentWarning = contentWarning,
             signatures = signatures,
             store = store,
+            installTime = pkgInfo.firstInstallTime,
             libVersion = libVersion,
             reason = reason,
         )
@@ -374,7 +376,7 @@ internal object ExtensionLoader {
             alreadyLoaded.versionCode == versionCode &&
             alreadyLoaded.isShared == extensionInfo.isShared
         ) {
-            return alreadyLoaded.copy(store = store)
+            return alreadyLoaded.copy(store = store, installTime = pkgInfo.firstInstallTime)
         }
 
         val classLoader = try {
@@ -436,6 +438,7 @@ internal object ExtensionLoader {
             isShared = extensionInfo.isShared,
             signatures = signatures,
             store = store,
+            installTime = pkgInfo.firstInstallTime,
         )
     }
 

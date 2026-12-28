@@ -29,6 +29,9 @@ sealed interface Extension {
 
         val store: ExtensionStore?
 
+        /** When the package was first installed, in epoch milliseconds. */
+        val installTime: Long
+
         /**
          * The newest listing of this extension among the stores whose signing key it's signed with. An
          * apk from any other store can't replace it, so only these are where its updates come from.
@@ -98,6 +101,7 @@ sealed interface Extension {
         override val hasUpdate: Boolean = false,
         val isObsolete: Boolean = false,
         override val store: ExtensionStore? = null,
+        override val installTime: Long = 0,
     ) : Installed
 
     /**
@@ -117,6 +121,7 @@ sealed interface Extension {
         override val hasUpdate: Boolean = false,
         override val store: ExtensionStore? = null,
         val reason: Reason,
+        override val installTime: Long = 0,
     ) : Installed {
 
         sealed interface Reason {

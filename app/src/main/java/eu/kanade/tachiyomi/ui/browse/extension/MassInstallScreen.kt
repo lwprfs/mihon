@@ -54,14 +54,12 @@ fun MassInstallScreen() {
                 actions = {
                     TextButton(
                         onClick = {
-                            state.missingLibraryExtensions.forEach { ext ->
-                                when (ext) {
-                                    is Extension.Available -> viewModel.installExtension(ext)
-                                    is Extension.NotLoaded -> viewModel.trustExtension(ext)
-                                    is Extension.Loaded -> {}
-                                }
-                            }
+                            // Untrusted extensions are left for the user to trust one at a time
+                            state.missingLibraryExtensions
+                                .filterIsInstance<Extension.Available>()
+                                .forEach(viewModel::installExtension)
                         },
+                        enabled = state.missingLibraryExtensions.any { it is Extension.Available },
                     ) {
                         Text(text = stringResource(MR.strings.install_all))
                     }
