@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.deeplink.DeepLinkScreen
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
+import eu.kanade.tachiyomi.ui.failedupdate.FailedUpdatesScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.manga.notes.MangaNotesScreen
@@ -126,6 +127,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<DownloadQueueRoute> {
         DownloadQueueScreen()
+    }
+    entry<FailedUpdatesRoute> {
+        FailedUpdatesScreen()
     }
     entry<NewUpdateRoute>(metadata = TwoPaneSettingsScene.fullScreen()) { route ->
         NewUpdateScreen(

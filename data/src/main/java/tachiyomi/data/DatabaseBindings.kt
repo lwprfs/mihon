@@ -100,6 +100,9 @@ object DatabaseBindings {
                 start_dateAdapter = TrackDateColumnAdapter,
                 finish_dateAdapter = TrackDateColumnAdapter,
             ),
+            manga_update_errorAdapter = Manga_update_error.Adapter(
+                timestampAdapter = InstantColumnAdapter,
+            ),
         )
     }
 }
