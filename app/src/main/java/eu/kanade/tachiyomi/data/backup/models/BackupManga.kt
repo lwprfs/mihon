@@ -73,6 +73,12 @@ class BackupManga(
     @ProtoNumber(126) var followers: Long? = null,
     @ProtoNumber(127) var extraInfo: List<BackupExtraInfo> = emptyList(),
     @ProtoNumber(128) var nextUpdate: LocalDate? = null,
+    @ProtoNumber(129) var customTitle: String? = null,
+    @ProtoNumber(130) var customAuthor: String? = null,
+    @ProtoNumber(131) var customArtist: String? = null,
+    @ProtoNumber(132) var customDescription: String? = null,
+    @ProtoNumber(133) var customGenre: List<String> = emptyList(),
+    @ProtoNumber(134) var customStatus: Int? = null,
 ) {
     fun getMangaImpl(): Manga {
         return Manga.create().copy(
@@ -119,6 +125,12 @@ class BackupManga(
             chapterFlags = this@BackupManga.chapterFlags.toLong(),
             updateStrategy = this@BackupManga.updateStrategy,
             notes = this@BackupManga.notes,
+            customTitle = this@BackupManga.customTitle,
+            customAuthor = this@BackupManga.customAuthor,
+            customArtist = this@BackupManga.customArtist,
+            customDescription = this@BackupManga.customDescription,
+            customGenre = this@BackupManga.customGenre.takeIf { it.isNotEmpty() },
+            customStatus = this@BackupManga.customStatus?.let { MangaStatus.fromCode(it) },
             initialized = this@BackupManga.initialized,
             memo = this@BackupManga.memo.toJsonObject(),
             nextUpdate = this@BackupManga.nextUpdate,

@@ -27,7 +27,9 @@ SELECT
     manga.remote_alt_titles, manga.remote_banner, manga.remote_language, manga.remote_original_language,
     manga.remote_content_rating, manga.remote_rating, manga.remote_reading_mode, manga.remote_external_links,
     manga.remote_extra_info, manga.remote_trackers, manga.remote_stats, manga.user_favorite_at,
-    manga.user_notes, manga.user_reader_flags, manga.user_chapter_flags,
+    manga.user_notes, manga.user_custom_title, manga.user_custom_author, manga.user_custom_artist,
+    manga.user_custom_description, manga.user_custom_genre, manga.user_custom_status,
+    manga.user_reader_flags, manga.user_chapter_flags,
     manga.state_chapter_last_update, manga.state_chapter_next_update, manga.state_chapter_fetch_interval,
     manga.state_cover_last_modified, manga.state_initialized
 FROM manga_update_error

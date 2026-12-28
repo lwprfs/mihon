@@ -295,7 +295,7 @@ private fun FailedUpdateItem(
                 .padding(start = MaterialTheme.padding.medium, end = MaterialTheme.padding.small),
         ) {
             Text(
-                text = item.manga.title,
+                text = item.manga.customTitle?.takeIf { it.isNotBlank() } ?: item.manga.title,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

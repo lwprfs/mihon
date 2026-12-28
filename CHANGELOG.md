@@ -17,6 +17,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Add sorting options to installed extensions ([@c2y5](https://github.com/c2y5)) ([#2887](https://github.com/mihonapp/mihon/pull/2887))
 - Add banner and bulk install screen for missing or untrusted extensions used by Library entries ([@c2y5](https://github.com/c2y5)) ([#2895](https://github.com/mihonapp/mihon/pull/2895))
 - Add a database-backed Failed Updates screen with migration actions for library update errors ([@H1ghSyst3m](https://github.com/H1ghSyst3m)) ([#2714](https://github.com/mihonapp/mihon/pull/2714))
+- Add manga metadata editing ([@K14Morg](https://github.com/K14Morg), [@lisk0vian](https://github.com/lisk0vian)) ([#4383](https://github.com/mihonapp/mihon/pull/4383))
 - Add experimental high quality reader renderer (Settings → Advanced → Use high quality renderer) with better image scaling, page transition animations, dual page view and display cutout handling ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3388](https://github.com/mihonapp/mihon/pull/3388))
   - Match background and transition page colors to the old reader ([@AntsyLich](https://github.com/AntsyLich)) ([#3765](https://github.com/mihonapp/mihon/pull/3765))
   - Support the Fit width, Fit height and Original size scale types and the zoom start position ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3801](https://github.com/mihonapp/mihon/pull/3801))
