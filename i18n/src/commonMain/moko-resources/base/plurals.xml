@@ -144,4 +144,9 @@
         <item quantity="one">%1$d more waiting: %2$s</item>
         <item quantity="other">%1$d more waiting: %2$s</item>
     </plurals>
+
+    <plurals name="extensions_missing">
+        <item quantity="one">%d extension missing for library</item>
+        <item quantity="other">%d extensions missing for library</item>
+    </plurals>
 </resources>

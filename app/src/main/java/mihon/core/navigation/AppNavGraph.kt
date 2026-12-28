@@ -26,6 +26,7 @@ import eu.kanade.presentation.more.settings.screen.debug.BackupSchemaScreen
 import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
 import eu.kanade.presentation.more.settings.screen.debug.WorkerInfoScreen
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionFilterScreen
+import eu.kanade.tachiyomi.ui.browse.extension.MassInstallScreen
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.ui.browse.extension.details.SourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.browse.migration.manga.MigrateMangaScreen
@@ -101,6 +102,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<ExtensionFilterRoute> {
         ExtensionFilterScreen()
+    }
+    entry<MassInstallRoute> {
+        MassInstallScreen()
     }
     entry<MigrateMangaRoute> { route ->
         MigrateMangaScreen(route.sourceId)

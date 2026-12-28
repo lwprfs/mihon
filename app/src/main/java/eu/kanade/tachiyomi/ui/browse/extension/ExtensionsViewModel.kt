@@ -12,10 +12,12 @@ import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.extension.interactor.GetExtensionsByType
+import eu.kanade.domain.source.interactor.GetSourcesWithFavoriteCount
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
+import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
@@ -49,6 +52,7 @@ class ExtensionsViewModel(
     private val extensionManager: ExtensionManager,
     private val getExtensions: GetExtensionsByType,
     private val context: Context,
+    private val getSourcesWithFavoriteCount: GetSourcesWithFavoriteCount,
 ) : ViewModel() {
 
     private val currentDownloads = MutableStateFlow<Map<String, InstallStep>>(hashMapOf())
@@ -108,7 +112,38 @@ class ExtensionsViewModel(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
-    val state: StateFlow<State> = combine(
+    private val missingLibraryExtensions = combine(
+        getSourcesWithFavoriteCount.subscribe(),
+        extensionManager.loadedExtensionsFlow,
+        extensionManager.notLoadedExtensionsFlow,
+        extensionManager.availableExtensionsFlow,
+    ) { sourcesWithCount, loaded, notLoaded, available ->
+        val loadedSourceIds = loaded
+            .flatMap { extension -> extension.sources.map { it.id } }
+            .toSet()
+        val missingSourceIds = sourcesWithCount
+            .filter { (_, favoriteCount) -> favoriteCount > 0 }
+            .map { (source, _) -> source.id }
+            .filterNot { it in loadedSourceIds }
+        val installable = available.filter { it.libVersion in ExtensionLoader.SUPPORTED_LIB_VERSIONS }
+        val untrusted = notLoaded
+            .filter { it.reason is Extension.NotLoaded.Reason.Untrusted }
+            .associateBy { it.pkgName }
+
+        val extensions = missingSourceIds
+            .mapNotNull { sourceId ->
+                val listing = installable.find { extension -> extension.sources.any { it.id == sourceId } }
+                listing?.let { untrusted[it.pkgName] ?: it }
+            }
+            .distinctBy { it.pkgName }
+
+        MissingLibraryExtensions(extensions, missingSourceIds.size)
+    }
+        .flowOn(Dispatchers.Default)
+        // The library query and extension loading shouldn't hold back the rest of the state
+        .onStart { emit(MissingLibraryExtensions()) }
+
+    private val extensionsState = combine(
         items,
         searchQuery,
         isRefreshing,
@@ -124,11 +159,22 @@ class ExtensionsViewModel(
             searchQuery = searchQuery,
         )
     }
+
+    val state: StateFlow<State> = combine(extensionsState, missingLibraryExtensions) { state, missing ->
+        state.copy(
+            missingLibraryExtensions = missing.extensions,
+            missingSourceCount = missing.sourceCount,
+        )
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), State())
 
     init {
 
         viewModelScope.launch(Dispatchers.IO) { findAvailableExtensions() }
+    }
+
+    fun installStepFlow(pkgName: String): Flow<InstallStep> {
+        return currentDownloads.map { it[pkgName] ?: InstallStep.Idle }
     }
 
     fun searchQueryPredicate(query: String): (Extension) -> Boolean {
@@ -236,10 +282,17 @@ class ExtensionsViewModel(
         val updates: Int = 0,
         val installer: BasePreferences.ExtensionInstaller? = null,
         val searchQuery: String? = null,
+        val missingLibraryExtensions: List<Extension> = emptyList(),
+        val missingSourceCount: Int = 0,
     ) {
         val isEmpty = items.isEmpty()
     }
 }
+
+private data class MissingLibraryExtensions(
+    val extensions: List<Extension> = emptyList(),
+    val sourceCount: Int = 0,
+)
 
 typealias ItemGroups = Map<ExtensionUiModel.Header, List<ExtensionUiModel.Item>>
 
