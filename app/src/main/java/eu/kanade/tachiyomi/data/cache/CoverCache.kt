@@ -31,6 +31,17 @@ class CoverCache(
     companion object {
         private const val COVERS_DIR = "covers"
         private const val CUSTOM_COVERS_DIR = "covers/custom"
+
+        /**
+         * Returns the expected filename of a custom cover.
+         * Does not mean that the file actually exists.
+         *
+         * @param mangaId the manga id.
+         * @return cover filename.
+         */
+        fun getCustomCoverFilename(mangaId: Long): String {
+            return DiskUtil.hashKeyForDisk(mangaId.toString())
+        }
     }
 
     /**
@@ -148,5 +159,14 @@ class CoverCache(
     private fun getCacheDir(dir: String): File {
         return context.getExternalFilesDir(dir)
             ?: File(context.filesDir, dir).also { it.mkdirs() }
+    }
+
+    /**
+     * Get all custom cover files.
+     *
+     * @return list of custom cover image files.
+     */
+    fun getAllCustomCovers(): List<File> {
+        return customCoverCacheDir.listFiles()?.toList() ?: emptyList()
     }
 }

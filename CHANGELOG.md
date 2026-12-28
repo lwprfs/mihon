@@ -55,6 +55,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Add interactive Cloudflare challenge dialog ([@AwkwardPeak7](https://github.com/AwkwardPeak7)) ([#4351](https://github.com/mihonapp/mihon/pull/4351))
 - Show how many chapters are left below the page slider in the reader ([#2614](https://github.com/mihonapp/mihon/pull/2614))
 - Add a safe mode to start the app without loading any extensions ([@NGB-Was-Taken](https://github.com/NGB-Was-Taken)) ([#2753](https://github.com/mihonapp/mihon/pull/2753))
+- Allow for Export and Import of Custom Covers ([@Animeboynz](https://github.com/Animeboynz)) ([#1797](https://github.com/mihonapp/mihon/pull/1797))
 
 ### Changed
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))
