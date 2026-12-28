@@ -704,6 +704,11 @@ class ReaderActivity : BaseActivity() {
         val verticalNavigatorHeight by readerPreferences.verticalNavigatorHeight.collectAsState()
         val autoScroll by readerPreferences.autoScroll.collectAsState()
 
+        // The chapter list is only ready once a chapter has loaded
+        val remainingChapters = state.currentChapter?.let {
+            viewModel.chapterCount() - viewModel.currentChapter(it) - 1
+        }
+
         ReaderAppBars(
             visible = state.menuVisible,
 
@@ -746,6 +751,7 @@ class ReaderActivity : BaseActivity() {
             onPageIndexChangeFinished = {
                 isScrollingThroughPages = false
             },
+            remainingChapters = remainingChapters,
 
             showAutoScrollControls = autoScroll,
             onAutoScrollFaster = { changeAutoScrollInterval(-1) },

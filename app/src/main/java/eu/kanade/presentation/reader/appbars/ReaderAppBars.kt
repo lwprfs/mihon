@@ -83,6 +83,7 @@ fun ReaderAppBars(
     totalPages: Int,
     onPageIndexChange: (Int) -> Unit,
     onPageIndexChangeFinished: () -> Unit,
+    remainingChapters: Int?,
 
     showAutoScrollControls: Boolean,
     onAutoScrollFaster: () -> Unit,
@@ -214,6 +215,7 @@ fun ReaderAppBars(
                                     totalPages = totalPages,
                                     onPageIndexChange = onPageIndexChange,
                                     onPageIndexChangeFinished = onPageIndexChangeFinished,
+                                    remainingChapters = remainingChapters,
                                 )
                             }
                         }
@@ -288,6 +290,7 @@ fun ReaderAppBars(
                             totalPages = totalPages,
                             onPageIndexChange = onPageIndexChange,
                             onPageIndexChangeFinished = onPageIndexChangeFinished,
+                            remainingChapters = remainingChapters,
                         )
                         Spacer(Modifier.height(MaterialTheme.padding.small))
                     }
