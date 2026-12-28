@@ -43,6 +43,9 @@ class LibraryPreferences(
     )
     val autoUpdateInterval: Preference<Int> = preferenceStore.getInt("pref_library_update_interval_key", 0)
 
+    /** Minutes after midnight that automatic updates aim for, -1 when the user hasn't chosen a time. */
+    val autoUpdateTime: Preference<Int> = preferenceStore.getInt("pref_library_update_time_minutes", -1)
+
     val autoUpdateDeviceRestrictions: Preference<Set<String>> = preferenceStore.getStringSet(
         "library_update_restriction",
         setOf(

@@ -72,6 +72,9 @@ import tachiyomi.domain.source.model.SourceNotInstalledException
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import java.io.File
+import java.time.Duration
+import java.time.LocalTime
+import java.time.ZonedDateTime
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.atomics.AtomicBoolean
@@ -132,7 +135,7 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
         val categoryId = inputData.getLong(KEY_CATEGORY, -1L)
         addMangaToQueue(categoryId)
 
-        return withContext(Dispatchers.IO) {
+        val result = withContext(Dispatchers.IO) {
             try {
                 updateChapterList()
                 Result.success()
@@ -148,6 +151,12 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                 notifier.cancelProgressNotification()
             }
         }
+
+        // The override only covers one run, so each automatic run has to set the next one
+        if (tags.contains(WORK_NAME_AUTO) && libraryPreferences.autoUpdateTime.get() >= 0) {
+            setupTask(context, afterRun = true)
+        }
+        return result
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
@@ -448,10 +457,13 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
         fun setupTask(
             context: Context,
             prefInterval: Int? = null,
+            prefTime: Int? = null,
+            afterRun: Boolean = false,
         ) {
             val preferences = context.appGraph.libraryPreferences
             val interval = prefInterval ?: preferences.autoUpdateInterval.get()
             if (interval > 0) {
+                val time = prefTime ?: preferences.autoUpdateTime.get()
                 val restrictions = preferences.autoUpdateDeviceRestrictions.get()
                 val networkType = if (DEVICE_NETWORK_NOT_METERED in restrictions) {
                     NetworkType.UNMETERED
@@ -485,6 +497,14 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                     .addTag(WORK_NAME_AUTO)
                     .setConstraints(constraints)
                     .setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.MINUTES)
+                    .apply {
+                        if (time >= 0) {
+                            // Don't run again soon after a run that was delayed
+                            val minimumWait = if (afterRun) Duration.ofHours(interval / 2L) else Duration.ZERO
+                            val nextRun = nextUpdateTime(ZonedDateTime.now(), time, interval, minimumWait)
+                            setNextScheduleTimeOverride(nextRun.toInstant().toEpochMilli())
+                        }
+                    }
                     .build()
 
                 context.workManager.enqueueUniquePeriodicWork(
@@ -536,4 +556,23 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                 }
         }
     }
+}
+
+/**
+ * The first time after [now] plus [minimumWait] that is a whole number of intervals from [minutesOfDay].
+ */
+internal fun nextUpdateTime(
+    now: ZonedDateTime,
+    minutesOfDay: Int,
+    intervalHours: Int,
+    minimumWait: Duration = Duration.ZERO,
+): ZonedDateTime {
+    // Intervals shorter than a day have several slots, the first of which may be earlier than the chosen time
+    val firstSlot = minutesOfDay % (minOf(intervalHours, 24) * 60)
+    val earliest = now.plus(minimumWait)
+    var next = now.with(LocalTime.of(firstSlot / 60, firstSlot % 60))
+    while (!next.isAfter(earliest)) {
+        next = next.plusHours(intervalHours.toLong())
+    }
+    return next
 }

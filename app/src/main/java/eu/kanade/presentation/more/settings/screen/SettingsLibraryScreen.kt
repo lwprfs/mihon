@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings.screen
 
+import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
@@ -36,6 +37,8 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 @Serializable
 data object SettingsLibraryScreen : SearchableSettings {
@@ -119,6 +122,18 @@ data object SettingsLibraryScreen : SearchableSettings {
         val autoUpdateCategoriesExcludePref = libraryPreferences.updateCategoriesExclude
 
         val autoUpdateInterval by autoUpdateIntervalPref.collectAsState()
+        val autoUpdateTimePref = libraryPreferences.autoUpdateTime
+        val autoUpdateTime by autoUpdateTimePref.collectAsState()
+        val timeSummary = if (autoUpdateTime < 0) {
+            stringResource(MR.strings.update_time_not_set)
+        } else {
+            val pattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
+            val formatter = DateTimeFormatter.ofPattern(pattern)
+            val time = LocalTime.of(autoUpdateTime / 60, autoUpdateTime % 60)
+            // A 12 hour interval updates twice a day
+            val times = if (autoUpdateInterval == 12) listOf(time, time.plusHours(12)).sorted() else listOf(time)
+            times.joinToString { it.format(formatter) }
+        }
 
         val included by autoUpdateCategoriesPref.collectAsState()
         val excluded by autoUpdateCategoriesExcludePref.collectAsState()
@@ -156,6 +171,16 @@ data object SettingsLibraryScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_library_update_interval),
                     onValueChanged = {
                         LibraryUpdateWorker.setupTask(context, it)
+                        true
+                    },
+                ),
+                Preference.PreferenceItem.TimePreference(
+                    preference = autoUpdateTimePref,
+                    title = stringResource(MR.strings.update_set_time),
+                    subtitle = timeSummary,
+                    visible = autoUpdateInterval > 0,
+                    onValueChanged = {
+                        LibraryUpdateWorker.setupTask(context, prefTime = it)
                         true
                     },
                 ),

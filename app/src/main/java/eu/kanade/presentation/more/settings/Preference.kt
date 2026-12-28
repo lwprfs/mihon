@@ -168,6 +168,19 @@ sealed class Preference {
             override val onValueChanged: suspend (value: String) -> Unit = {}
         }
 
+        /**
+         * A [PreferenceItem] that picks a time of day, stored as minutes after midnight.
+         */
+        data class TimePreference(
+            val preference: PreferenceData<Int>,
+            override val title: String,
+            override val subtitle: String? = null,
+            override val visible: Boolean = true,
+            override val onValueChanged: suspend (value: Int) -> Boolean = { true },
+        ) : PreferenceItem<Int, Boolean>() {
+            override val icon: ImageVector? = null
+        }
+
         data class CustomPreference(
             override val title: String,
             val content: @Composable () -> Unit,

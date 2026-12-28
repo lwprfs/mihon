@@ -26,6 +26,7 @@ import eu.kanade.presentation.more.settings.widget.PrefsHorizontalPadding
 import eu.kanade.presentation.more.settings.widget.PrefsVerticalPadding
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.TimePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TitleFontSize
 import eu.kanade.presentation.more.settings.widget.TrackingPreferenceWidget
 import eu.kanade.tachiyomi.data.track.RefreshResult
@@ -205,6 +206,19 @@ internal fun PreferenceItem(
             }
             is Preference.PreferenceItem.InfoPreference -> {
                 InfoWidget(text = item.title)
+            }
+            is Preference.PreferenceItem.TimePreference -> {
+                val value by item.preference.collectAsState()
+                TimePreferenceWidget(
+                    title = item.title,
+                    subtitle = item.subtitle,
+                    value = value,
+                    onConfirm = {
+                        val accepted = item.onValueChanged(it)
+                        if (accepted) item.preference.set(it)
+                        accepted
+                    },
+                )
             }
             is Preference.PreferenceItem.CustomPreference -> {
                 item.content()
