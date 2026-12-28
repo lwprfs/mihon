@@ -5,7 +5,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
-import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.material3.TimeInputDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,16 +50,16 @@ fun TimePreferenceWidget(
             initialMinute = initialTime.minute,
             is24Hour = DateFormat.is24HourFormat(context),
         )
-        val defaultColors = TimePickerDefaults.colors()
+        val defaultColors = TimeInputDefaults.colors()
         AlertDialog(
             onDismissRequest = onDismissRequest,
             title = { Text(text = title) },
             text = {
                 TimeInput(
                     state = timePickerState,
-                    colors = TimePickerDefaults.colors(
-                        periodSelectorSelectedContainerColor = defaultColors.timeSelectorSelectedContainerColor,
-                        periodSelectorSelectedContentColor = defaultColors.timeSelectorSelectedContentColor,
+                    colors = defaultColors.copy(
+                        periodSelectorSelectedContainerColor = defaultColors.timeTextFieldColors.focusedContainerColor,
+                        periodSelectorSelectedContentColor = defaultColors.timeTextFieldColors.focusedTextColor,
                     ),
                 )
             },
