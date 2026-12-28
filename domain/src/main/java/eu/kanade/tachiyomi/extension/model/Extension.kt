@@ -125,6 +125,9 @@ sealed interface Extension {
     ) : Installed {
 
         sealed interface Reason {
+            /** The app is running in safe mode, which loads no extensions. */
+            data object SafeMode : Reason
+
             /** Signature isn't trusted yet. Resolvable by the user accepting it. */
             data class Untrusted(val signatureHash: String) : Reason
 

@@ -47,4 +47,20 @@
             android:targetClass="eu.kanade.tachiyomi.ui.main.MainActivity"
             android:targetPackage="${applicationId}" />
     </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/sc_safe_mode"
+        android:shortcutDisabledMessage="@string/app_not_available"
+        android:shortcutId="open_in_safe_mode"
+        android:shortcutLongLabel="@string/label_safe_mode"
+        android:shortcutShortLabel="@string/label_safe_mode">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetClass="eu.kanade.tachiyomi.ui.main.MainActivity"
+            android:targetPackage="${applicationId}">
+            <extra
+                android:name="safeMode"
+                android:value="true" />
+        </intent>
+    </shortcut>
 </shortcuts>

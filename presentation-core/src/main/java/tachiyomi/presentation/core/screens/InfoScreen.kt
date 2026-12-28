@@ -46,6 +46,8 @@ fun InfoScreen(
     rejectText: String? = null,
     onRejectClick: (() -> Unit)? = null,
     rejectAction: (@Composable RowScope.() -> Unit)? = null,
+    cancelText: String? = null,
+    onCancelClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
@@ -85,6 +87,14 @@ fun InfoScreen(
                             Text(text = rejectText)
                         }
                         rejectAction?.invoke(this)
+                    }
+                }
+                if (cancelText != null && onCancelClick != null) {
+                    OutlinedButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = onCancelClick,
+                    ) {
+                        Text(text = cancelText)
                     }
                 }
             }
@@ -144,6 +154,8 @@ private fun InfoScaffoldPreview() {
         onAcceptClick = {},
         rejectText = "Reject",
         onRejectClick = {},
+        cancelText = "Cancel",
+        onCancelClick = {},
     ) {
         Text("Hello world")
     }

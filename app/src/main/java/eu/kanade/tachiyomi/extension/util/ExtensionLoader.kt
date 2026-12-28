@@ -120,6 +120,7 @@ internal object ExtensionLoader {
         val stores = context.appGraph.extensionStoreRepository.getAllAsFlow().first()
         val enabledContentWarnings = sourcePreferences.enabledContentWarnings.get()
         val applyContentWarningsToInstalled = sourcePreferences.applyContentWarningsToInstalled.get()
+        val safeMode = context.appGraph.basePreferences.safeMode.get()
 
         val pkgManager = context.packageManager
 
@@ -178,6 +179,7 @@ internal object ExtensionLoader {
                             stores = stores,
                             enabledContentWarnings = enabledContentWarnings,
                             applyContentWarningsToInstalled = applyContentWarningsToInstalled,
+                            safeMode = safeMode,
                             alreadyLoaded = alreadyLoaded[it.packageInfo.packageName],
                         )
                     }
@@ -205,6 +207,7 @@ internal object ExtensionLoader {
             stores = context.appGraph.extensionStoreRepository.getAll(),
             enabledContentWarnings = sourcePreferences.enabledContentWarnings.get(),
             applyContentWarningsToInstalled = sourcePreferences.applyContentWarningsToInstalled.get(),
+            safeMode = context.appGraph.basePreferences.safeMode.get(),
         )
     }
 
@@ -256,6 +259,7 @@ internal object ExtensionLoader {
         stores: List<ExtensionStore>,
         enabledContentWarnings: Set<ContentWarning>,
         applyContentWarningsToInstalled: Boolean,
+        safeMode: Boolean,
         alreadyLoaded: Extension.Loaded? = null,
     ): Extension.Installed {
         return try {
@@ -266,6 +270,7 @@ internal object ExtensionLoader {
                 stores = stores,
                 enabledContentWarnings = enabledContentWarnings,
                 applyContentWarningsToInstalled = applyContentWarningsToInstalled,
+                safeMode = safeMode,
                 alreadyLoaded = alreadyLoaded,
             )
         } catch (e: Throwable) {
@@ -300,6 +305,7 @@ internal object ExtensionLoader {
         stores: List<ExtensionStore>,
         enabledContentWarnings: Set<ContentWarning>,
         applyContentWarningsToInstalled: Boolean,
+        safeMode: Boolean,
         alreadyLoaded: Extension.Loaded? = null,
     ): Extension.Installed {
         val pkgInfo = extensionInfo.packageInfo
@@ -355,6 +361,10 @@ internal object ExtensionLoader {
                 "Lib version is $libVersion, while only version(s) ${SUPPORTED_LIB_VERSIONS.joinToString()} are supported"
             }
             return notLoaded(Extension.NotLoaded.Reason.UnsupportedLibVersion, libVersion)
+        }
+
+        if (safeMode) {
+            return notLoaded(Extension.NotLoaded.Reason.SafeMode, libVersion)
         }
 
         if (signatures.isEmpty()) {

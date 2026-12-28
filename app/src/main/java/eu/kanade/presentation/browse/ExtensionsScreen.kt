@@ -306,6 +306,7 @@ private fun ExtensionContent(
             )
         } else {
             ExtensionNotLoadedDialog(
+                name = extension.name,
                 reason = extension.reason,
                 onClickUninstall = {
                     onUninstallExtension(extension)
@@ -583,6 +584,7 @@ private val Extension.NotLoaded.Reason.labelRes: StringResource?
         is Extension.NotLoaded.Reason.Untrusted -> MR.strings.ext_untrusted
         Extension.NotLoaded.Reason.Filtered -> MR.strings.ext_filtered
         // The section header already says these aren't loaded; the dialog says why
+        Extension.NotLoaded.Reason.SafeMode,
         Extension.NotLoaded.Reason.Unsigned,
         Extension.NotLoaded.Reason.UnsupportedLibVersion,
         Extension.NotLoaded.Reason.Malformed,
@@ -593,6 +595,7 @@ private val Extension.NotLoaded.Reason.labelRes: StringResource?
 private val Extension.NotLoaded.Reason.descriptionRes: StringResource
     get() = when (this) {
         is Extension.NotLoaded.Reason.Untrusted -> MR.strings.untrusted_extension_message
+        Extension.NotLoaded.Reason.SafeMode -> MR.strings.ext_not_loaded_reason_safe_mode
         Extension.NotLoaded.Reason.Filtered -> MR.strings.ext_filtered_message
         Extension.NotLoaded.Reason.Unsigned -> MR.strings.ext_unsigned_message
         Extension.NotLoaded.Reason.UnsupportedLibVersion -> MR.strings.ext_unsupported_message
@@ -602,6 +605,7 @@ private val Extension.NotLoaded.Reason.descriptionRes: StringResource
 
 @Composable
 private fun ExtensionNotLoadedDialog(
+    name: String,
     reason: Extension.NotLoaded.Reason,
     onClickUninstall: () -> Unit,
     onDismissRequest: () -> Unit,
@@ -612,7 +616,12 @@ private fun ExtensionNotLoadedDialog(
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
-                Text(text = stringResource(reason.descriptionRes))
+                val description = if (reason == Extension.NotLoaded.Reason.SafeMode) {
+                    stringResource(reason.descriptionRes, name)
+                } else {
+                    stringResource(reason.descriptionRes)
+                }
+                Text(text = description)
 
                 if (reason is Extension.NotLoaded.Reason.Failed) {
                     Text(

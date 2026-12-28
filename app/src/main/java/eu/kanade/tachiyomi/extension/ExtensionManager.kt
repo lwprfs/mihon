@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -100,6 +101,9 @@ class ExtensionManager(
     private val notLoadedExtensionMapFlow = MutableStateFlow(emptyMap<String, Extension.NotLoaded>())
     val notLoadedExtensionsFlow = notLoadedExtensionMapFlow.mapExtensionsWhenInitialized()
 
+    @Volatile
+    private var loadedInSafeMode = false
+
     init {
         scope.launch(Dispatchers.IO) {
             loadExtensions()
@@ -110,6 +114,7 @@ class ExtensionManager(
                 trustExtension.changes(),
                 preferences.enabledContentWarnings.changes().distinctUntilChanged().drop(1).map {},
                 preferences.applyContentWarningsToInstalled.changes().distinctUntilChanged().drop(1).map {},
+                basePreferences.safeMode.changes().filter { it != loadedInSafeMode }.map {},
             )
                 .collectLatest { loadExtensions() }
         }
@@ -168,6 +173,7 @@ class ExtensionManager(
      */
     private suspend fun loadExtensions() = loadMutex.withLock {
         try {
+            loadedInSafeMode = basePreferences.safeMode.get()
             val extensions = ExtensionLoader.loadExtensions(context, loadedExtensionMapFlow.value)
 
             loadedExtensionMapFlow.value = extensions
@@ -192,6 +198,8 @@ class ExtensionManager(
      * Finds the available extensions in the stores and updates [availableExtensionListFlow].
      */
     suspend fun findAvailableExtensions() {
+        if (basePreferences.safeMode.get()) return
+
         val extensions: List<Extension.Available> = try {
             fetchExtensions()
         } catch (e: Exception) {

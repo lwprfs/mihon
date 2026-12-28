@@ -50,4 +50,6 @@ class BasePreferences(
         Preference.appStateKey("skipped_app_update"),
         "",
     )
+
+    val safeMode: Preference<Boolean> = preferenceStore.getBoolean(Preference.appStateKey("safe_mode"), false)
 }

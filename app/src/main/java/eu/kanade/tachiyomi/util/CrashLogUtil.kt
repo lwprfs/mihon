@@ -114,6 +114,7 @@ class CrashLogUtil(
 private val Extension.NotLoaded.Reason.description: String
     get() = when (this) {
         is Extension.NotLoaded.Reason.Untrusted -> "Untrusted"
+        Extension.NotLoaded.Reason.SafeMode -> "Safe mode"
         Extension.NotLoaded.Reason.Filtered -> "Filtered by content warning"
         Extension.NotLoaded.Reason.Unsigned -> "Unsigned"
         Extension.NotLoaded.Reason.UnsupportedLibVersion -> "Unsupported lib version"
