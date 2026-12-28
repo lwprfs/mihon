@@ -3,6 +3,7 @@ package tachiyomi.domain.chapter.model
 import kotlinx.serialization.json.JsonObject
 import mihon.core.common.extensions.EMPTY
 import tachiyomi.domain.chapter.service.ChapterRecognition
+import kotlin.math.floor
 import kotlin.time.Instant
 
 data class Chapter(
@@ -35,6 +36,9 @@ data class Chapter(
 
     val isRecognizedNumber: Boolean
         get() = chapterNumber >= 0f
+
+    val isSubChapter: Boolean
+        get() = isRecognizedNumber && chapterNumber != floor(chapterNumber)
 
     fun copyFrom(other: Chapter): Chapter {
         return copy(

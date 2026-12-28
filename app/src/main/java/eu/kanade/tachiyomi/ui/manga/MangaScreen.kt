@@ -239,6 +239,7 @@ fun MangaScreen(
             onDownloadFilterChanged = viewModel::setDownloadedFilter,
             onUnreadFilterChanged = viewModel::setUnreadFilter,
             onBookmarkedFilterChanged = viewModel::setBookmarkedFilter,
+            onSubChapterFilterChanged = viewModel::setSubChapterFilter,
             onSortModeChanged = viewModel::setSorting,
             onDisplayModeChanged = viewModel::setDisplayMode,
             onChapterThumbnailChanged = viewModel::setChapterThumbnail,
