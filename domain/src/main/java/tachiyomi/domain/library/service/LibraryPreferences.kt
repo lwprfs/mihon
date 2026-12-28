@@ -105,6 +105,18 @@ class LibraryPreferences(
         TriState.DISABLED,
     )
 
+    val filterCategories: Preference<Boolean> = preferenceStore.getBoolean("pref_filter_library_categories", false)
+
+    val filterCategoriesInclude: Preference<Set<String>> = preferenceStore.getStringSet(
+        "pref_filter_library_categories_include",
+        emptySet(),
+    )
+
+    val filterCategoriesExclude: Preference<Set<String>> = preferenceStore.getStringSet(
+        "pref_filter_library_categories_exclude",
+        emptySet(),
+    )
+
     // endregion
 
     // region Badges

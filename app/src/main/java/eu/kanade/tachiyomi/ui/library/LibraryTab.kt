@@ -95,7 +95,7 @@ fun LibraryTab() {
                 onClickSelectAll = viewModel::selectAll,
                 onClickInvertSelection = viewModel::invertSelection,
                 onClickFilter = viewModel::showSettingsDialog,
-                onClickRefresh = { scope.launch { val _ = onClickRefresh(state.activeCategory) } },
+                onClickRefresh = { scope.launch { val _ = onClickRefresh(state.refreshCategory) } },
                 onClickGlobalUpdate = { scope.launch { val _ = onClickRefresh(null) } },
                 onClickOpenRandomManga = {
                     scope.launch {
@@ -180,7 +180,7 @@ fun LibraryTab() {
                         viewModel.toggleRangeSelection(category, manga)
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
-                    onRefresh = { onClickRefresh(state.activeCategory) },
+                    onRefresh = { onClickRefresh(state.refreshCategory) },
                     onGlobalSearchClicked = {
                         navigator.push(GlobalSearchRoute(viewModel.state.value.searchQuery ?: ""))
                     },
@@ -200,6 +200,7 @@ fun LibraryTab() {
                 onDismissRequest = onDismissRequest,
                 viewModel = settingsViewModel,
                 category = state.activeCategory,
+                categories = state.libraryData.categories,
             )
         }
         is LibraryViewModel.Dialog.ChangeCategory -> {

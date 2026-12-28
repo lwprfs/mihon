@@ -136,7 +136,7 @@ class LibraryViewModel(
             prefs.filterIntervalCustom,
             *trackFilters.values.toTypedArray(),
         )
-            .any { it != TriState.DISABLED }
+            .any { it != TriState.DISABLED } || prefs.filterCategories
     }
         .distinctUntilChanged()
 
@@ -156,8 +156,8 @@ class LibraryViewModel(
         getCategories.subscribe(),
         getFavoritesFlow(),
         combine(tracks, getTrackingFiltersFlow(), ::Pair),
-        getLibraryItemPreferencesFlow(),
-    ) { searchQuery, categories, favorites, (tracksMap, trackingFilters), itemPreferences ->
+        combine(getLibraryItemPreferencesFlow(), libraryPreferences.sortingMode.changes(), ::Pair),
+    ) { searchQuery, categories, favorites, (tracksMap, trackingFilters), (itemPreferences, globalSort) ->
         val showSystemCategory = favorites.any { it.libraryManga.categories.contains(0) }
         val filteredFavorites = favorites
             .applyFilters(tracksMap, trackingFilters, itemPreferences)
@@ -178,6 +178,7 @@ class LibraryViewModel(
             favorites = filteredFavorites,
             tracksMap = tracksMap,
             loggedInTrackerIds = trackingFilters.keys,
+            ungroupedSort = globalSort.takeIf { itemPreferences.filterCategories },
         )
     }
         .distinctUntilChanged()
@@ -185,7 +186,7 @@ class LibraryViewModel(
             Library(
                 data = data,
                 groupedFavorites = data.favorites
-                    .applyGrouping(data.categories, data.showSystemCategory)
+                    .applyGrouping(data.categories, data.showSystemCategory, data.ungroupedSort)
                     .applySort(data.favoritesById, data.tracksMap, data.loggedInTrackerIds),
             )
         }
@@ -238,6 +239,10 @@ class LibraryViewModel(
         val filterCompleted = preferences.filterCompleted
         val filterIntervalCustom = preferences.filterIntervalCustom
 
+        val filterCategories = preferences.filterCategories
+        val includedCategories = preferences.filterCategoriesInclude
+        val excludedCategories = preferences.filterCategoriesExclude
+
         val isNotLoggedInAnyTrack = trackingFilter.isEmpty()
 
         val excludedTracks = trackingFilter.mapNotNull { if (it.value == TriState.ENABLED_NOT) it.key else null }
@@ -286,6 +291,16 @@ class LibraryViewModel(
             !isExcluded && isIncluded
         }
 
+        val filterFnCategories: (LibraryItem) -> Boolean = categories@{ item ->
+            if (!filterCategories) return@categories true
+
+            val mangaCategories = item.libraryManga.categories
+            val isExcluded = mangaCategories.fastAny { it in excludedCategories }
+            val isIncluded = mangaCategories.containsAll(includedCategories)
+
+            !isExcluded && isIncluded
+        }
+
         return fastFilter {
             filterFnDownloaded(it) &&
                 filterFnUnread(it) &&
@@ -293,14 +308,21 @@ class LibraryViewModel(
                 filterFnBookmarked(it) &&
                 filterFnCompleted(it) &&
                 filterFnIntervalCustom(it) &&
-                filterFnTracking(it)
+                filterFnTracking(it) &&
+                filterFnCategories(it)
         }
     }
 
     private fun List<LibraryItem>.applyGrouping(
         categories: List<Category>,
         showSystemCategory: Boolean,
+        ungroupedSort: LibrarySort?,
     ): Map<Category, List</* LibraryItem */ Long>> {
+        if (ungroupedSort != null) {
+            val ungrouped = Category(id = Category.UNGROUPED_ID, name = "", order = 0, flags = ungroupedSort.flag)
+            return mapOf(ungrouped to map { it.id })
+        }
+
         val groupCache = mutableMapOf</* Category */ Long, MutableList</* LibraryItem */ Long>>()
         forEach { item ->
             item.libraryManga.categories.forEach { categoryId ->
@@ -411,6 +433,9 @@ class LibraryViewModel(
             libraryPreferences.filterBookmarked.changes(),
             libraryPreferences.filterCompleted.changes(),
             libraryPreferences.filterIntervalCustom.changes(),
+            libraryPreferences.filterCategories.changes(),
+            libraryPreferences.filterCategoriesInclude.changes(),
+            libraryPreferences.filterCategoriesExclude.changes(),
         ) {
             ItemPreferences(
                 downloadBadge = it[0] as Boolean,
@@ -425,6 +450,9 @@ class LibraryViewModel(
                 filterBookmarked = it[9] as TriState,
                 filterCompleted = it[10] as TriState,
                 filterIntervalCustom = it[11] as TriState,
+                filterCategories = it[12] as Boolean,
+                filterCategoriesInclude = (it[13] as Set<*>).map { id -> id.toString().toLong() }.toSet(),
+                filterCategoriesExclude = (it[14] as Set<*>).map { id -> id.toString().toLong() }.toSet(),
             )
         }
     }
@@ -727,6 +755,8 @@ class LibraryViewModel(
     }
 
     fun updateActiveCategoryIndex(index: Int) {
+        // Keep the last used category for when grouping is turned back on
+        if (state.value.activeCategory?.isUngrouped == true) return
         activeCategoryIndex.update { index }
         // Coerce here rather than reading it back off [state], which is derived asynchronously
         // and would still hold the previous index at this point.
@@ -740,7 +770,7 @@ class LibraryViewModel(
             val mangaList = selectedManga
 
             // Hide the default category because it has a different behavior than the ones from db.
-            val categories = state.value.displayedCategories.filter { it.id != 0L }
+            val categories = state.value.libraryData.categories.filterNot { it.isSystemCategory }
 
             val mangaCategoryIds = mangaList.map { getCategoryIds(it) }
             val common = mangaCategoryIds.reduceOrNull { set1, set2 -> set1 intersect set2 }.orEmpty()
@@ -791,6 +821,9 @@ class LibraryViewModel(
         val filterBookmarked: TriState,
         val filterCompleted: TriState,
         val filterIntervalCustom: TriState,
+        val filterCategories: Boolean,
+        val filterCategoriesInclude: Set<Long>,
+        val filterCategoriesExclude: Set<Long>,
     )
 
     @Immutable
@@ -801,6 +834,7 @@ class LibraryViewModel(
         val favorites: List<LibraryItem> = emptyList(),
         val tracksMap: Map</* Manga */ Long, List<Track>> = emptyMap(),
         val loggedInTrackerIds: Set<Long> = emptySet(),
+        val ungroupedSort: LibrarySort? = null,
     ) {
         val favoritesById by lazy { favorites.associateBy { it.id } }
     }
@@ -829,6 +863,9 @@ class LibraryViewModel(
 
         val activeCategory: Category? = displayedCategories.getOrNull(coercedActiveCategoryIndex)
 
+        /** The category to update on refresh, null for the whole library. */
+        val refreshCategory: Category? = activeCategory?.takeUnless { it.isUngrouped }
+
         val isLibraryEmpty = libraryData.favorites.isEmpty()
 
         val selectionMode = selection.isNotEmpty()
@@ -855,8 +892,10 @@ class LibraryViewModel(
             page: Int,
         ): LibraryToolbarTitle {
             val category = displayedCategories.getOrNull(page) ?: return LibraryToolbarTitle(defaultTitle)
-            val categoryName = category.let {
-                if (it.isSystemCategory) defaultCategoryTitle else it.name
+            val categoryName = when {
+                category.isUngrouped -> defaultTitle
+                category.isSystemCategory -> defaultCategoryTitle
+                else -> category.name
             }
             val title = if (showCategoryTabs) defaultTitle else categoryName
             val count = when {
