@@ -139,4 +139,9 @@
         <item quantity="one">%1$d non-library entry in database</item>
         <item quantity="other">%1$d non-library entries in database</item>
     </plurals>
+
+    <plurals name="cloudflare_challenge_waiting">
+        <item quantity="one">%1$d more waiting: %2$s</item>
+        <item quantity="other">%1$d more waiting: %2$s</item>
+    </plurals>
 </resources>
