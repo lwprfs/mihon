@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.NavigationSettings
 data class SimpleLongStripSettings(
     val page: Page,
     val doubleTapZoom: Boolean,
+    val holdScrollSpeed: Int,
     val navigation: NavigationSettings,
 ) {
 

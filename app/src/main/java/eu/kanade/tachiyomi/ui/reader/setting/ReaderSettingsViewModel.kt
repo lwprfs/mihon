@@ -179,6 +179,7 @@ class ReaderSettingsViewModel(
         preferences.dualPageRotateToFitWebtoon,
         preferences.dualPageRotateToFitInvertWebtoon,
         preferences.webtoonDoubleTapZoomEnabled,
+        preferences.webtoonHoldScrollSpeed,
         preferences.navigationModeWebtoon,
         preferences.webtoonNavInverted,
     ) {
@@ -191,6 +192,7 @@ class ReaderSettingsViewModel(
                 dualPageRotateToFitInvert = dualPageRotateToFitInvertWebtoon.get(),
             ),
             doubleTapZoom = webtoonDoubleTapZoomEnabled.get(),
+            holdScrollSpeed = webtoonHoldScrollSpeed.get(),
             navigation = NavigationSettings(
                 ReaderPreferences.NavigationMode.fromValue(navigationModeWebtoon.get()),
                 webtoonNavInverted.get(),

@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.webtoon
 
 import android.graphics.ColorFilter
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import androidx.compose.runtime.Composable
@@ -20,20 +22,28 @@ import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.setting.GeneralSettings
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.viewer.LocalPageColorFilter
 import eu.kanade.tachiyomi.ui.reader.viewer.LongStripSettings
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
+import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation
 import eu.kanade.tachiyomi.ui.reader.viewer.collectChanges
 import eu.kanade.tachiyomi.ui.reader.viewer.mouseWheelInput
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import tachiyomi.core.common.util.system.logcat
 import java.util.Collections
 import java.util.WeakHashMap
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * Implementation of a [Viewer] to display pages with a [RecyclerView].
@@ -99,6 +109,14 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
         readerPreferences.readerHideThreshold.get().threshold,
     )
 
+    private val touchSlop = ViewConfiguration.get(activity).scaledTouchSlop
+
+    /** The finger holding a tap zone, and where it went down. Null when none is. */
+    private var holdScrollPointerId: Int? = null
+    private var holdScrollStartX = 0f
+    private var holdScrollStartY = 0f
+    private var holdScrollJob: Job? = null
+
     init {
         recycler.sidePaddingPercent = simpleLongStrip.page.sidePadding
         recycler.setItemViewCacheSize(RECYCLER_VIEW_CACHE_SIZE)
@@ -131,7 +149,14 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
             )
             activity.onViewerTap(pos)
         }
+        recycler.setOnTouchListener { _, event ->
+            handleHoldScroll(event)
+            false
+        }
         recycler.longTapListener = f@{ event ->
+            // Holding a tap zone scrolls instead
+            if (holdScrollPointerId != null) return@f false
+
             if (activity.viewModel.state.value.menuVisible || general.longTapEnabled) {
                 val child = recycler.findChildViewUnder(event.x, event.y)
                 if (child != null) {
@@ -219,6 +244,7 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
      */
     override fun destroy() {
         super.destroy()
+        stopHoldScroll()
         scope.cancel()
     }
 
@@ -278,6 +304,82 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
         }
     }
 
+    private fun handleHoldScroll(event: MotionEvent) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> startHoldScroll(event)
+            MotionEvent.ACTION_MOVE -> {
+                val pointerId = holdScrollPointerId ?: return
+                val index = event.findPointerIndex(pointerId)
+                // A finger that moves is swiping rather than holding
+                val moved = index < 0 ||
+                    abs(event.getX(index) - holdScrollStartX) > touchSlop ||
+                    abs(event.getY(index) - holdScrollStartY) > touchSlop
+                if (moved) stopHoldScroll()
+            }
+            MotionEvent.ACTION_POINTER_UP -> {
+                if (event.getPointerId(event.actionIndex) == holdScrollPointerId) stopHoldScroll()
+            }
+            MotionEvent.ACTION_POINTER_DOWN,
+            MotionEvent.ACTION_UP,
+            MotionEvent.ACTION_CANCEL,
+            -> stopHoldScroll()
+        }
+    }
+
+    private fun startHoldScroll(event: MotionEvent) {
+        stopHoldScroll()
+        if (activity.viewModel.state.value.menuVisible) return
+
+        val direction = holdScrollDirection(event) ?: return
+        holdScrollPointerId = event.getPointerId(0)
+        holdScrollStartX = event.x
+        holdScrollStartY = event.y
+        holdScrollJob = scope.launch {
+            // Any shorter and a slow tap would scroll, then turn the page as well
+            delay(ViewConfiguration.getLongPressTimeout().toLong())
+
+            val speed = simpleLongStrip.holdScrollSpeed.coerceIn(
+                ReaderPreferences.WEBTOON_HOLD_SCROLL_SPEED_MIN,
+                ReaderPreferences.WEBTOON_HOLD_SCROLL_SPEED_MAX,
+            )
+            val density = activity.resources.displayMetrics.density
+            val pixelsPerSecond = HOLD_SCROLL_BASE_SPEED_DP_PER_SEC * density * speed
+            val step = (pixelsPerSecond * HOLD_SCROLL_FRAME_DELAY_MS / 1000f)
+                .coerceAtLeast(1f)
+                .roundToInt()
+
+            while (isActive && !activity.viewModel.state.value.menuVisible) {
+                recycler.scrollBy(0, direction * step)
+                delay(HOLD_SCROLL_FRAME_DELAY_MS)
+            }
+        }
+    }
+
+    private fun stopHoldScroll() {
+        holdScrollJob?.cancel()
+        holdScrollJob = null
+        holdScrollPointerId = null
+    }
+
+    /**
+     * 1 to scroll down, -1 to scroll up, or null if [event] isn't on a zone that moves through pages.
+     */
+    private fun holdScrollDirection(event: MotionEvent): Int? {
+        if (recycler.width == 0 || recycler.originalHeight == 0) return null
+
+        val positionInWindow = IntArray(2)
+        recycler.getLocationInWindow(positionInWindow)
+        val position = Offset(
+            (event.x + positionInWindow[0]) / recycler.width,
+            (event.y + positionInWindow[1]) / recycler.originalHeight,
+        )
+        return when (settingsViewModel.navigation.value?.getAction(position)) {
+            ViewerNavigation.Action.FORWARD -> 1
+            ViewerNavigation.Action.BACKWARD -> -1
+            ViewerNavigation.Action.MENU, null -> null
+        }
+    }
+
     /**
      * Notifies adapter of changes around the current page to trigger a relayout in the recycler.
      * Used when an image configuration is changed.
@@ -294,3 +396,5 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
 
 // Double the cache size to reduce rebinds/recycles incurred by the extra layout space on scroll direction changes
 private const val RECYCLER_VIEW_CACHE_SIZE = 4
+private const val HOLD_SCROLL_FRAME_DELAY_MS = 16L
+private const val HOLD_SCROLL_BASE_SPEED_DP_PER_SEC = 80f

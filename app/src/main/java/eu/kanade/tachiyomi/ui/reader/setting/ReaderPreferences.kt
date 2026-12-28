@@ -100,6 +100,11 @@ class ReaderPreferences(
 
     val webtoonSidePadding: Preference<Int> = preferenceStore.getInt("webtoon_side_padding", WEBTOON_PADDING_MIN)
 
+    val webtoonHoldScrollSpeed: Preference<Int> = preferenceStore.getInt(
+        "webtoon_hold_scroll_speed",
+        WEBTOON_HOLD_SCROLL_SPEED_DEFAULT,
+    )
+
     val readerHideThreshold: Preference<ReaderHideThreshold> = preferenceStore.getEnum(
         "reader_hide_threshold",
         ReaderHideThreshold.LOW,
@@ -403,6 +408,10 @@ class ReaderPreferences(
     companion object {
         const val WEBTOON_PADDING_MIN = 0
         const val WEBTOON_PADDING_MAX = 25
+
+        const val WEBTOON_HOLD_SCROLL_SPEED_MIN = 1
+        const val WEBTOON_HOLD_SCROLL_SPEED_MAX = 10
+        const val WEBTOON_HOLD_SCROLL_SPEED_DEFAULT = 5
 
         const val MILLI_CONVERSION = 100
 
