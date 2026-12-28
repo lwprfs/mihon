@@ -3,6 +3,7 @@ package tachiyomi.domain.history.interactor
 import dev.zacsweers.metro.Inject
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.domain.history.repository.HistoryRepository
+import kotlin.time.Instant
 
 @Inject
 class RemoveHistory(
@@ -19,5 +20,9 @@ class RemoveHistory(
 
     suspend fun await(mangaId: Long) {
         repository.resetHistoryByMangaId(mangaId)
+    }
+
+    suspend fun awaitRange(startDate: Instant, endDate: Instant): Boolean {
+        return repository.deleteHistoryInRange(startDate, endDate)
     }
 }

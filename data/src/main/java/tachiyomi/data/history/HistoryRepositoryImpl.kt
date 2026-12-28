@@ -16,6 +16,7 @@ import tachiyomi.domain.history.model.History
 import tachiyomi.domain.history.model.HistoryUpdate
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.domain.history.repository.HistoryRepository
+import kotlin.time.Instant
 
 @Inject
 @SingleIn(AppScope::class)
@@ -85,6 +86,16 @@ class HistoryRepositoryImpl(
 
     override suspend fun deleteResetHistory() {
         database.historyQueries.removeResettedHistory()
+    }
+
+    override suspend fun deleteHistoryInRange(startDate: Instant, endDate: Instant): Boolean {
+        return try {
+            database.historyQueries.deleteHistoryInRange(startDate, endDate)
+            true
+        } catch (e: Exception) {
+            logcat(LogPriority.ERROR, throwable = e)
+            false
+        }
     }
 
     override suspend fun upsertHistory(historyUpdate: HistoryUpdate) {

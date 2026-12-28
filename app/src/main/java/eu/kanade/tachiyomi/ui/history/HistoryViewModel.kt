@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -32,7 +33,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import tachiyomi.core.common.preference.CheckboxState
@@ -53,7 +57,11 @@ import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaWithChapterCount
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.i18n.MR
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 @Inject
 @ViewModelKey
@@ -145,6 +153,27 @@ class HistoryViewModel(
     fun removeAllFromHistory(mangaId: Long) {
         viewModelScope.launch {
             removeHistory.await(mangaId)
+        }
+    }
+
+    fun removeHistoryTimeRange(timeRange: HistoryDeleteTimeRange) {
+        val now = Clock.System.now()
+        when (timeRange) {
+            HistoryDeleteTimeRange.LAST_HOUR -> removeHistoryInRange(now - 1.hours, now)
+            HistoryDeleteTimeRange.TODAY_AND_YESTERDAY -> {
+                val timeZone = timeZoneContext.currentTimeZone()
+                val yesterday = now.toLocalDate(timeZone).minus(1, DateTimeUnit.DAY)
+                removeHistoryInRange(yesterday.atStartOfDayIn(timeZone), now)
+            }
+            HistoryDeleteTimeRange.EVERYTHING -> removeAllHistory()
+        }
+    }
+
+    private fun removeHistoryInRange(startDate: Instant, endDate: Instant) {
+        viewModelScope.launch {
+            val result = removeHistory.awaitRange(startDate, endDate)
+            if (!result) return@launch
+            _events.send(Event.HistoryCleared)
         }
     }
 
@@ -260,6 +289,12 @@ class HistoryViewModel(
         }
     }
 
+    enum class HistoryDeleteTimeRange(val timeRange: StringResource) {
+        LAST_HOUR(MR.strings.delete_range_last_hour),
+        TODAY_AND_YESTERDAY(MR.strings.delete_range_today_yesterday),
+        EVERYTHING(MR.strings.delete_range_everything),
+    }
+
     @Immutable
     data class State(
         val searchQuery: String? = null,
@@ -268,7 +303,7 @@ class HistoryViewModel(
     )
 
     sealed interface Dialog {
-        data object DeleteAll : Dialog
+        data object DeleteTimeRange : Dialog
         data class Delete(val history: HistoryWithRelations) : Dialog
         data class DuplicateManga(val manga: Manga, val duplicates: List<MangaWithChapterCount>) : Dialog
         data class ChangeCategory(

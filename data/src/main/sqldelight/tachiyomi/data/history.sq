@@ -39,6 +39,10 @@ WHERE manga_id = :mangaId;
 removeAllHistory:
 DELETE FROM history;
 
+deleteHistoryInRange:
+DELETE FROM history
+WHERE read_at >= :startDate AND read_at <= :endDate;
+
 removeResettedHistory:
 DELETE FROM history
 WHERE read_at IS NULL;
