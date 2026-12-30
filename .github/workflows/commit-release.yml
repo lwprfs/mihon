@@ -64,7 +64,7 @@ jobs:
       - name: Create release
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PAT_WEEKLY }}
         run: |
           VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K\d+' app/build.gradle.kts)
           HASH=$(git rev-parse --short=7 HEAD)
@@ -94,7 +94,7 @@ jobs:
       - name: Keep only the latest 5 releases
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PAT_WEEKLY }}
         run: |
           gh release list --limit 100 --json tagName,publishedAt \
             --jq 'sort_by(.publishedAt) | reverse | .[5:][].tagName' |
