@@ -43,7 +43,6 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Scroll or turn pages on their own in the reader, at a set speed, from controls in the reader menu (Settings → Reader → Auto scroll) ([@Guzmazow](https://github.com/Guzmazow), [@AntsyLich](https://github.com/AntsyLich)) ([#2291](https://github.com/mihonapp/mihon/pull/2291))
 - Add an option to automatically update extensions on launch when supported by the installer (Settings → Browse → Auto-update extensions) (@author-314)(https://github.com/author-314)
 - Allow excluding chapters with no scanlator listed, shown as "Unknown" in the scanlator filter ([@AntsyLich](https://github.com/AntsyLich))
-<<<<<<< HEAD
 - Add predictive back animations based on AOSP ([@AntsyLich](https://github.com/AntsyLich))
   - Fix predictive back animation not working on devices with ColorOS 17 ([@AntsyLich](https://github.com/AntsyLich))
 - Show the total chapter count of completed or cancelled series on MangaBaka ([@AntsyLich](https://github.com/AntsyLich)) ([#4229](https://github.com/mihonapp/mihon/pull/4229))
@@ -57,9 +56,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Show how many chapters are left below the page slider in the reader ([#2614](https://github.com/mihonapp/mihon/pull/2614))
 - Add a safe mode to start the app without loading any extensions ([@NGB-Was-Taken](https://github.com/NGB-Was-Taken)) ([#2753](https://github.com/mihonapp/mihon/pull/2753))
 - Allow for Export and Import of Custom Covers ([@Animeboynz](https://github.com/Animeboynz)) ([#1797](https://github.com/mihonapp/mihon/pull/1797))
-=======
 - Add panel-by-panel navigation to the paged reader, zooming into each detected panel before turning the page ([@woxakv](https://github.com/woxakv)) ([#4045](https://github.com/mihonapp/mihon/pull/4045))
->>>>>>> pr-4045
+- Add a switch to turn each extension store on or off ([#4153](https://github.com/mihonapp/mihon/pull/4153))
 
 ### Changed
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))
@@ -76,8 +74,6 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the volume and arrow keys in long strip, and keep scrolling while one is held ([@AntsyLich](https://github.com/AntsyLich))
 - Use less CPU while a page loads in the reader ([@jaebaek](https://github.com/jaebaek)) ([#4450](https://github.com/mihonapp/mihon/pull/4450))
-
-### Improved
 - Show happy emotes on the empty Failed Updates screen ([@H1ghSyst3m](https://github.com/H1ghSyst3m)) ([#2714](https://github.com/mihonapp/mihon/pull/2714))
 
 ### Removed

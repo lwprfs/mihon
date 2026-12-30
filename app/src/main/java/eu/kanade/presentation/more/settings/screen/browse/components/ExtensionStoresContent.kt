@@ -21,14 +21,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-<<<<<<< HEAD
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-=======
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
->>>>>>> pr-4153
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import mihon.domain.extension.model.ExtensionStore
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Label

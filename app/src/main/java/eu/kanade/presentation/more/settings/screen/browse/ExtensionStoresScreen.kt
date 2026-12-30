@@ -41,6 +41,7 @@ fun ExtensionStoresScreen() {
         onOpenWebsite = { it.contact.website.let(context::openInBrowser) },
         onOpenDiscord = { it.contact.discord?.let(context::openInBrowser) },
         onClickDelete = { viewModel.showDialog(ExtensionStoreDialog.Delete(it)) },
+        onSetEnabled = { store, enabled -> viewModel.setRepoEnabled(store.indexUrl, enabled) },
         onClickRefresh = { viewModel.refreshRepos() },
         navigateUp = navigator::pop,
     )
@@ -64,7 +65,6 @@ fun ExtensionStoresScreen() {
                 storeIndexUrl = dialog.store.indexUrl,
             )
         }
-<<<<<<< HEAD
         is ExtensionStoreDialog.Confirm -> {
             ExtensionStoreConfirmDialog(
                 onDismissRequest = viewModel::dismissDialog,
@@ -74,52 +74,6 @@ fun ExtensionStoresScreen() {
                 processing = dialog.processing,
                 errorMessage = dialog.errorMessage,
             )
-=======
-
-        val successState = state as ExtensionStoreScreenState.Success
-
-        ExtensionStoresScreen(
-            state = successState,
-            onClickCreate = { viewModel.showDialog(ExtensionStoreDialog.Create()) },
-            onCopy = { context.copyToClipboard(it.indexUrl, it.indexUrl) },
-            onOpenWebsite = { it.contact.website.let(context::openInBrowser) },
-            onOpenDiscord = { it.contact.discord?.let(context::openInBrowser) },
-            onClickDelete = { viewModel.showDialog(ExtensionStoreDialog.Delete(it)) },
-            onSetEnabled = { store, enabled -> viewModel.setRepoEnabled(store.indexUrl, enabled) },
-            onClickRefresh = { viewModel.refreshRepos() },
-            navigateUp = navigator::pop,
-        )
-
-        when (val dialog = successState.dialog) {
-            null -> {}
-            is ExtensionStoreDialog.Create -> {
-                ExtensionStoreCreateDialog(
-                    onDismissRequest = viewModel::dismissDialog,
-                    onCreate = { viewModel.createRepo(it) },
-                    storeIndexUrls = successState.stores.map { it.indexUrl }.toSet(),
-                    processing = dialog.processing,
-                    errorMessage = dialog.errorMessage,
-                )
-            }
-            is ExtensionStoreDialog.Delete -> {
-                ExtensionStoreDeleteDialog(
-                    onDismissRequest = viewModel::dismissDialog,
-                    onDelete = { viewModel.deleteRepo(dialog.store.indexUrl) },
-                    storeName = dialog.store.name,
-                    storeIndexUrl = dialog.store.indexUrl,
-                )
-            }
-            is ExtensionStoreDialog.Confirm -> {
-                ExtensionStoreConfirmDialog(
-                    onDismissRequest = viewModel::dismissDialog,
-                    onCreate = { viewModel.createRepo(dialog.url) },
-                    storeIndexUrl = dialog.url,
-                    storeAlreadyExists = dialog.alreadyExists,
-                    processing = dialog.processing,
-                    errorMessage = dialog.errorMessage,
-                )
-            }
->>>>>>> pr-4153
         }
     }
 }

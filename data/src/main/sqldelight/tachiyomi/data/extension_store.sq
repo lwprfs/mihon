@@ -9,11 +9,8 @@ CREATE TABLE extension_store(
     contact_discord TEXT,
     is_legacy INTEGER AS Boolean NOT NULL,
     extension_list_url TEXT,
-<<<<<<< HEAD
-    icon_url TEXT
-=======
+    icon_url TEXT,
     is_enabled INTEGER AS Boolean NOT NULL DEFAULT 1
->>>>>>> pr-4153
 );
 
 contains:
@@ -22,17 +19,13 @@ SELECT EXISTS(SELECT 0 FROM extension_store WHERE index_url = :indexUrl);
 getAll:
 SELECT
     index_url, name, badge_label, signing_key,
-<<<<<<< HEAD
-    contact_website, contact_discord, is_legacy, extension_list_url, icon_url
-=======
-    contact_website, contact_discord, is_legacy, extension_list_url, is_enabled
->>>>>>> pr-4153
+    contact_website, contact_discord, is_legacy, extension_list_url, icon_url, is_enabled
 FROM extension_store;
 
 getEnabled:
 SELECT
     index_url, name, badge_label, signing_key,
-    contact_website, contact_discord, is_legacy, extension_list_url, is_enabled
+    contact_website, contact_discord, is_legacy, extension_list_url, icon_url, is_enabled
 FROM extension_store
 WHERE is_enabled = 1;
 
@@ -43,19 +36,11 @@ FROM extension_store;
 upsert:
 INSERT INTO extension_store(
     index_url, name, badge_label, signing_key, contact_website, contact_discord, is_legacy,
-<<<<<<< HEAD
-    extension_list_url, icon_url
+    extension_list_url, icon_url, is_enabled
 )
 VALUES (
     :indexUrl, :name, :badgeLabel, :signingKey, :contactWebsite, :contactDiscord, :isLegacy,
-    :extensionListUrl, :iconUrl
-=======
-    extension_list_url, is_enabled
-)
-VALUES (
-    :indexUrl, :name, :badgeLabel, :signingKey, :contactWebsite, :contactDiscord, :isLegacy,
-    :extensionListUrl, :isEnabled
->>>>>>> pr-4153
+    :extensionListUrl, :iconUrl, :isEnabled
 )
 ON CONFLICT(index_url) DO UPDATE SET
     name = excluded.name,

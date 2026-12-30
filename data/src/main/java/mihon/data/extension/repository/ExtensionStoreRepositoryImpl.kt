@@ -67,11 +67,8 @@ class ExtensionStoreRepositoryImpl(
             contactDiscord = null,
             isLegacy = false,
             extensionListUrl = null,
-<<<<<<< HEAD
             iconUrl = null,
-=======
             isEnabled = true,
->>>>>>> pr-4153
         )
     }
 
@@ -113,11 +110,8 @@ class ExtensionStoreRepositoryImpl(
             contactDiscord = store.contact.discord,
             isLegacy = store.isLegacy,
             extensionListUrl = store.extensionListUrl,
-<<<<<<< HEAD
             iconUrl = store.iconUrl,
-=======
             isEnabled = store.isEnabled,
->>>>>>> pr-4153
         )
     }
 
@@ -170,11 +164,8 @@ class ExtensionStoreRepositoryImpl(
         contactDiscord: String?,
         isLegacy: Boolean,
         extensionListUrl: String?,
-<<<<<<< HEAD
         iconUrl: String?,
-=======
         isEnabled: Boolean,
->>>>>>> pr-4153
     ): ExtensionStore = ExtensionStore(
         indexUrl = indexUrl,
         name = name,
@@ -186,11 +177,8 @@ class ExtensionStoreRepositoryImpl(
         ),
         isLegacy = isLegacy,
         extensionListUrl = extensionListUrl,
-<<<<<<< HEAD
         iconUrl = iconUrl,
-=======
         isEnabled = isEnabled,
->>>>>>> pr-4153
     )
 
     override suspend fun setEnabled(indexUrl: String, isEnabled: Boolean) {
