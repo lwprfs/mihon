@@ -1,4 +1,4 @@
-name: Release on commit
+name: Build and release
 on:
   push:
     branches:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: commit-release
+  group: commit-release-${{ github.sha }}
   cancel-in-progress: false
 
 permissions:
@@ -14,7 +14,6 @@ permissions:
 
 jobs:
   release:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')
     name: Build & Release
     runs-on: 'ubuntu-26.04'
 
@@ -55,7 +54,15 @@ jobs:
           keyAlias: ${{ secrets.ALIAS }}
           keyPassword: ${{ secrets.KEY_PASSWORD }}
 
+      - name: Upload APK as artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mihon-arm64-${{ github.sha }}
+          path: app/build/outputs/apk/release/app-arm64-v8a-release.apk
+          retention-days: 7
+
       - name: Create release
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -85,6 +92,7 @@ jobs:
           fi
 
       - name: Keep only the latest 5 releases
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
