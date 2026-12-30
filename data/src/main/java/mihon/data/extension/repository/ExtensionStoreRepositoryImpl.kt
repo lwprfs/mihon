@@ -67,7 +67,11 @@ class ExtensionStoreRepositoryImpl(
             contactDiscord = null,
             isLegacy = false,
             extensionListUrl = null,
+<<<<<<< HEAD
             iconUrl = null,
+=======
+            isEnabled = true,
+>>>>>>> pr-4153
         )
     }
 
@@ -81,7 +85,7 @@ class ExtensionStoreRepositoryImpl(
                         }
                     }
                     .getOrNull()
-                    ?.let { store.indexUrl to it }
+                    ?.let { store.indexUrl to it.copy(isEnabled = store.isEnabled) }
             }
             database.transaction {
                 refreshed.forEach { (indexUrl, store) ->
@@ -109,22 +113,27 @@ class ExtensionStoreRepositoryImpl(
             contactDiscord = store.contact.discord,
             isLegacy = store.isLegacy,
             extensionListUrl = store.extensionListUrl,
+<<<<<<< HEAD
             iconUrl = store.iconUrl,
+=======
+            isEnabled = store.isEnabled,
+>>>>>>> pr-4153
         )
     }
 
     override suspend fun fetchExtensions(): List<Extension.Available> {
         return try {
             supervisorScope {
-                database.extension_storeQueries.getAll(::extensionStoreMapper).awaitAsList().map { store ->
-                    async {
-                        service.getExtensions(store).onFailure {
-                            this@ExtensionStoreRepositoryImpl.logcat(LogPriority.ERROR, it) {
-                                "Failed to fetch extensions for store '${store.name} (${store.indexUrl})'"
+                database.extension_storeQueries.getEnabled(::extensionStoreMapper).awaitAsList()
+                    .map { store ->
+                        async {
+                            service.getExtensions(store).onFailure {
+                                this@ExtensionStoreRepositoryImpl.logcat(LogPriority.ERROR, it) {
+                                    "Failed to fetch extensions for store '${store.name} (${store.indexUrl})'"
+                                }
                             }
                         }
                     }
-                }
                     .awaitAll()
                     .flatMap { it.getOrDefault(emptyList()) }
             }
@@ -161,7 +170,11 @@ class ExtensionStoreRepositoryImpl(
         contactDiscord: String?,
         isLegacy: Boolean,
         extensionListUrl: String?,
+<<<<<<< HEAD
         iconUrl: String?,
+=======
+        isEnabled: Boolean,
+>>>>>>> pr-4153
     ): ExtensionStore = ExtensionStore(
         indexUrl = indexUrl,
         name = name,
@@ -173,6 +186,17 @@ class ExtensionStoreRepositoryImpl(
         ),
         isLegacy = isLegacy,
         extensionListUrl = extensionListUrl,
+<<<<<<< HEAD
         iconUrl = iconUrl,
+=======
+        isEnabled = isEnabled,
+>>>>>>> pr-4153
     )
+
+    override suspend fun setEnabled(indexUrl: String, isEnabled: Boolean) {
+        database.extension_storeQueries.setEnabled(
+            indexUrl = indexUrl,
+            isEnabled = isEnabled,
+        )
+    }
 }

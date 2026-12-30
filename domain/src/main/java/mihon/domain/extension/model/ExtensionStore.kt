@@ -8,7 +8,11 @@ data class ExtensionStore(
     val contact: Contact,
     val isLegacy: Boolean,
     val extensionListUrl: String?,
+<<<<<<< HEAD
     val iconUrl: String?,
+=======
+    val isEnabled: Boolean = true,
+>>>>>>> pr-4153
 ) {
     data class Contact(
         val website: String,
